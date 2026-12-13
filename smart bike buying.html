@@ -346,6 +346,7 @@ footer{
       <div class="cart-summary">
         <span>Total Items: <strong id="itemCount">0</strong></span>
         <span>Total Price: <strong>₹<span id="totalPrice">0</span></strong></span>
+        <button type="button" onclick="clearCart()" style="border:none;background:#fee2e2;color:#b91c1c;padding:10px 14px;border-radius:999px;font-weight:700;cursor:pointer;">Clear Cart</button>
       </div>
     </div>
     <ul id="cartList"></ul>
@@ -356,18 +357,51 @@ footer{
 
 <script>
 let cart = [];
-let totalPrice = 0;
 
-function addToCart(name, price) {
-  cart.push({ name, price });
-  totalPrice += price;
+function renderCart() {
+  const list = document.getElementById("cartList");
+  list.innerHTML = "";
+  let totalPrice = 0;
 
-  const li = document.createElement("li");
-  li.innerText = `${name} - ₹${price.toLocaleString()}`;
-  document.getElementById("cartList").appendChild(li);
+  cart.forEach((item, index) => {
+    totalPrice += item.price;
+    const li = document.createElement("li");
+    li.style.display = "flex";
+    li.style.justifyContent = "space-between";
+    li.style.alignItems = "center";
+    li.style.gap = "12px";
+
+    const label = document.createElement("span");
+    label.innerText = `${item.name} - ₹${item.price.toLocaleString()}`;
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.innerText = "Remove";
+    removeBtn.style.cssText = "border:none;background:#fee2e2;color:#b91c1c;padding:4px 10px;border-radius:8px;cursor:pointer;font-weight:600;";
+    removeBtn.onclick = () => removeFromCart(index);
+
+    li.appendChild(label);
+    li.appendChild(removeBtn);
+    list.appendChild(li);
+  });
 
   document.getElementById("itemCount").innerText = cart.length;
   document.getElementById("totalPrice").innerText = totalPrice.toLocaleString();
+}
+
+function addToCart(name, price) {
+  cart.push({ name, price });
+  renderCart();
+}
+
+function removeFromCart(index) {
+  cart.splice(index, 1);
+  renderCart();
+}
+
+function clearCart() {
+  cart = [];
+  renderCart();
 }
 </script>
 
